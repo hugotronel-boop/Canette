@@ -4,6 +4,40 @@
 <meta name="theme-color" content="#fffbed"><meta name="apple-mobile-web-app-capable" content="yes">
 <title>Canette · Mon atelier de couture</title>
 <link rel="manifest" href="app.webmanifest"><link rel="icon" type="image/png" sizes="192x192" href="icon192.png?v=bobine-2"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=bobine-2">
+<link rel="preload" as="video" href="ouverture.mp4" type="video/mp4">
+<style>
+html.ouverture-on,html.ouverture-on body{overflow:hidden}
+#ouverture{position:fixed;inset:0;z-index:9999;background:#b8abff;display:grid;place-items:center;transition:opacity .38s ease;cursor:pointer}
+#ouverture video{width:100%;height:100%;object-fit:contain;display:block}
+#ouverture.fini{opacity:0;pointer-events:none}
+</style>
+<script>document.documentElement.classList.add('ouverture-on')</script>
 <link rel="stylesheet" href="style.css">
 <script defer src="dessins.js"></script><script defer src="archives.js"></script><script defer src="app.js"></script></head>
-<body><div class="lisiere"></div><header></header><main></main><nav aria-label="Navigation principale"></nav><dialog></dialog><div role="status" id="toast"></div></body></html>
+<body><div id="ouverture" aria-hidden="true"><video src="ouverture.mp4" playsinline webkit-playsinline preload="auto" fetchpriority="high" disablepictureinpicture></video></div><noscript><style>#ouverture{display:none}</style></noscript><div class="lisiere"></div><header></header><main></main><nav aria-label="Navigation principale"></nav><dialog></dialog><div role="status" id="toast"></div>
+<script>
+(function(){
+  var splash=document.getElementById('ouverture');
+  var video=splash.querySelector('video');
+  var done=false;
+  function finish(){
+    if(done)return;done=true;
+    splash.classList.add('fini');
+    document.documentElement.classList.remove('ouverture-on');
+    setTimeout(function(){splash.remove()},420);
+  }
+  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches){finish();return}
+  video.addEventListener('ended',finish);
+  video.addEventListener('error',finish,true);
+  splash.addEventListener('click',finish);
+  setTimeout(finish,7000);
+  function playMuted(){
+    video.muted=true;
+    var p=video.play();
+    if(p&&p.catch)p.catch(finish);
+  }
+  var attempt=video.play();
+  if(attempt&&attempt.catch)attempt.catch(playMuted);
+  setTimeout(function(){if(!done&&video.paused&&!video.ended)playMuted()},1200);
+})();
+</script></body></html>
